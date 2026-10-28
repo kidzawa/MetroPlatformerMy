@@ -1,0 +1,98 @@
+using System;
+using UnityEngine;
+
+namespace DSTULearn
+{
+    public class Timer
+    {
+        public bool Debugging = false;
+        public string Name = "Default";
+        
+        [SerializeField]private float _timeTotal;
+        [SerializeField]private float _timeCounter;
+
+        [field:SerializeField]public bool IsRunning {  get; private set; }
+
+        public bool IsFinished => _timeCounter <= 0;
+
+        public float Progress => 1 - _timeCounter / _timeTotal;
+        public float ProgressReverse => _timeCounter / _timeTotal;
+
+        public event Action TimeStart = delegate { };
+        public event Action TimeSrop = delegate { };
+
+
+        public Timer(float timeTotal, string name = "")
+        {
+            _timeTotal = timeTotal;
+            Name = name;
+        }
+
+        public void Start(float newTimeTotal)
+        {
+            _timeTotal = newTimeTotal;
+            Start();
+        }
+        public void Start()
+        {
+            if (Debugging)
+            {
+                Debug.Log($"Time {Name} start! TimeTotal: {_timeTotal}");
+            }
+
+            _timeCounter = _timeTotal;
+            if (!IsRunning)
+            {
+                IsRunning = true;
+                TimeStart.Invoke();
+            }
+        }
+
+        public void Stop() 
+        {
+            if (Debugging)
+            {
+                Debug.Log($"Time {Name} start! TimeTotal: {_timeTotal}");
+            }
+
+            if (IsRunning)
+            {
+                IsRunning = false;
+                TimeStart.Invoke();
+            }
+        }
+
+        public void Tick(float deltaTime)
+        {
+            if (IsRunning && _timeCounter > 0)
+            {
+                _timeCounter -= deltaTime;
+            }
+            if (IsRunning && _timeCounter < 0)
+            {
+                Stop();
+            }
+        }
+
+        public void Reset()
+        {
+            _timeCounter = _timeTotal;
+        }
+
+        public void Pause()
+        {
+            IsRunning = false;
+        }
+
+        public void Resume()
+        {
+            IsRunning = true;
+        }
+
+        public void SwitchOrOffTimer()
+        {
+            IsRunning = !IsRunning;
+        }
+
+    }
+}
