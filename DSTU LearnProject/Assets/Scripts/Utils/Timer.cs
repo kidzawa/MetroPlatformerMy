@@ -3,6 +3,7 @@ using UnityEngine;
 
 namespace DSTULearn
 {
+    [Serializable]
     public class Timer
     {
         public bool Debugging = false;

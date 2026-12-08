@@ -171,7 +171,12 @@ namespace DSTULearn
 
         private float FixedJump()
         {
-            return _jumpForce * _timerJump.Progress;
+            if (_canJump)
+            {
+                var progress = inputBufferJumpCounter / _jumpTimeTotal;
+                return _jumpForce;
+            }
+            return 0f;
         }
 
         //Events
