@@ -825,20 +825,40 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player
   _walkSpeed: 6
-  _jumpForce: 25
-  _jumpTimeTotal: 0.5
+  _jumpForce: 18
+  _jumpFallAcceleration: 0.35
+  _jumpTimeTotal: 0.35
   _layerMaskJump:
     serializedVersion: 2
     m_Bits: 3145728
   inputBufferJumpSetting: 0.15
   inputBufferJumpCounter: 0
-  coyoteTimeSetting: 0.1
-  coyoteTimeCounter: 0.15
+  coyoteTimeSetting: 0.35
   moveHorizontal: 0
+  _jumpFallForceActingNow: 0
   _canJump: 0
   _grounded: 0
   moveVertical: 0
   _groundHit: {fileID: 0}
+  _timerJump:
+    Debugging: 1
+    Name: 
+    _timeTotal: 0
+    _timeCounter: 0
+    <IsRunning>k__BackingField: 0
+  _timerFall:
+    Debugging: 1
+    Name: 
+    _timeTotal: 0
+    _timeCounter: 0
+    <IsRunning>k__BackingField: 0
+  _timerCoyoteTime:
+    Debugging: 0
+    Name: 
+    _timeTotal: 0
+    _timeCounter: 0
+    <IsRunning>k__BackingField: 0
+  _timers: []
   rb: {fileID: 916531146}
   movement: {fileID: 916531150}
   _visual: {fileID: 1271370739}
