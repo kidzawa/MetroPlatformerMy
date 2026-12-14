@@ -13,19 +13,23 @@ namespace DSTULearn
 
         [Header("Jump Setting")]
         [SerializeField] private float _jumpForce = 9f;
+
+        [SerializeField] private float _jumpFallAcceleration = 0.3f;
+
         [SerializeField] private float _jumpTimeTotal = 0.15f;
         [SerializeField] private LayerMask _layerMaskJump;
+
         [SerializeField] private float inputBufferJumpSetting = 0.15f;
         [SerializeField] private float inputBufferJumpCounter;
 
         [SerializeField] private float coyoteTimeSetting = 0.1f;
-        [SerializeField] private float coyoteTimeCounter = 0.15f;
 
         [Header("Inner Workings")]
 
         [SerializeField] private float moveHorizontal;
 
         //Jump
+        [SerializeField] private float _jumpFallForceActingNow;
         [SerializeField] private bool _canJump;
         [SerializeField] private bool _grounded;
         //[SerializeField] private bool _jumping;
@@ -52,6 +56,7 @@ namespace DSTULearn
 
         private static readonly int AnimVelocityX = Animator.StringToHash("VelocityX");
         private static readonly int AnimJump = Animator.StringToHash("Jump");
+        private static readonly int AnimFalling = Animator.StringToHash("Falling");
 
         void Awake()
         {
@@ -68,8 +73,13 @@ namespace DSTULearn
             _timerFall = new Timer(999f, "_timerFall");
             _timerCoyoteTime = new Timer(coyoteTimeSetting, "_timerCoyoteTimeSetting");
 
+            //Events
+            _timerJump.TimeStop += () => { _timerFall.Start();   }; 
+            _timerFall.TimeStart += () => _jumpFallForceActingNow = 0;
+
             _timers = new List<Timer>(3) {_timerJump, _timerFall, _timerCoyoteTime};
         }
+
 
         void Update()
         {
@@ -104,23 +114,37 @@ namespace DSTULearn
             // Walk & Run
             moveHorizontal = FixedMove(_axisX);
 
+            if(!_grounded && !_timerJump.IsRunning && !_timerFall.IsRunning)
+            {
+                _timerFall.Start();
+            }
+
             // Jump
             if (_timerJump.IsRunning)
             {
                 moveVertical = FixedJump();
             }
+            // fall
+            else if (_timerFall.IsRunning)
+            {
+                moveVertical = FixedFall();
+            }
             
+            ChangeTimersState();
 
             //Final using forces
             rb.linearVelocity = new Vector2(moveHorizontal, moveVertical);
         }
 
 
+
+
         //Visual Settings
         private void Animate()
         {
             _animator.SetFloat(AnimVelocityX, Mathf.Abs(_axisX));
-            _animator.SetBool(AnimJump, !_grounded);
+            _animator.SetBool(AnimJump, _timerJump.IsRunning);
+            _animator.SetBool(AnimFalling, _timerFall.IsRunning);
         }
 
         private void Flip(float _axisX)
@@ -132,6 +156,20 @@ namespace DSTULearn
             else
             {
                 transform.localEulerAngles = new Vector3(0, -180, 0);
+            }
+        }
+
+        private void ChangeTimersState()
+        {
+            if (_grounded && _timerFall.IsRunning)
+            {
+                _timerFall.Stop();
+            }
+
+
+            if (_grounded && _timerJump.IsRunning && _timerJump.Progress >= 0.3f)
+            {
+                _timerJump.Stop();
             }
         }
 
@@ -152,14 +190,11 @@ namespace DSTULearn
             _grounded = Grounded();
             if (_grounded)
             {
-                coyoteTimeCounter = coyoteTimeSetting;
-            }
-            else if (coyoteTimeCounter > 0)
-            {
-                coyoteTimeCounter -= Time.deltaTime;
+                _timerCoyoteTime.Reset();
+                _timerCoyoteTime.Start();
             }
 
-            return coyoteTimeCounter > 0;
+            return _timerCoyoteTime.IsRunning && !_timerJump.IsRunning;
         }
 
        
@@ -171,18 +206,20 @@ namespace DSTULearn
 
         private float FixedJump()
         {
-            if (_canJump)
-            {
-                var progress = inputBufferJumpCounter / _jumpTimeTotal;
-                return _jumpForce;
-            }
-            return 0f;
+            return _jumpForce * _timerJump.ProgressReverse;
+        }
+
+        //Fall
+        private float FixedFall()
+        {
+            _jumpFallForceActingNow -= _jumpFallAcceleration;
+            return _jumpFallForceActingNow;
         }
 
         //Events
         private void OnJump(bool inputJump)
         {
-            if (inputJump && _canJump)
+            if (inputJump && _canJump && !_timerJump.IsRunning)
             {
                 _timerJump.Start(_jumpTimeTotal);
             }
@@ -200,6 +237,7 @@ namespace DSTULearn
 
             return raycastHit.collider != null;
         }
+
     }
 }
 

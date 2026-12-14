@@ -20,7 +20,7 @@ namespace DSTULearn
         public float ProgressReverse => _timeCounter / _timeTotal;
 
         public event Action TimeStart = delegate { };
-        public event Action TimeSrop = delegate { };
+        public event Action TimeStop = delegate { };
 
 
         public Timer(float timeTotal, string name = "")
