@@ -6,7 +6,8 @@ namespace DSTULearn
     {
         public float axisX;
         public bool axisJump;
-        // Start is called once before the first execution of Update after the MonoBehaviour is created
+
+        public bool InputAttack;
         void Start()
         {
         
@@ -17,6 +18,7 @@ namespace DSTULearn
         {
             axisX = Input.GetAxisRaw("Horizontal");
             axisJump = Input.GetButtonDown("Jump");
+            InputAttack = Input.GetMouseButtonDown(0);
         }
     }
 }

@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace DSTULearn
 {
-    public class Player : MonoBehaviour
+    public class Player : DebugMonoBehaivor
     {
         [Header("Movement Settings")]
         [SerializeField] private float _walkSpeed = 6f;
@@ -70,6 +70,8 @@ namespace DSTULearn
         private void InitializeTimers()
         {
             _timerJump = new Timer(_jumpTimeTotal, "_timerJump");
+            if(Debugging)
+                _timerJump.Debugging = true;
             _timerFall = new Timer(999f, "_timerFall");
             _timerCoyoteTime = new Timer(coyoteTimeSetting, "_timerCoyoteTimeSetting");
 
@@ -123,11 +125,13 @@ namespace DSTULearn
             if (_timerJump.IsRunning)
             {
                 moveVertical = FixedJump();
+                ConditDebugLog($"_moveVertical {moveVertical}");
             }
             // fall
             else if (_timerFall.IsRunning)
             {
                 moveVertical = FixedFall();
+                ConditDebugLog($"_moveVertical {moveVertical}");
             }
             
             ChangeTimersState();
@@ -149,13 +153,16 @@ namespace DSTULearn
 
         private void Flip(float _axisX)
         {
-            if (_axisX >= 0)
+            if (_axisX != 0)
             {
-                transform.localEulerAngles = Vector3.zero;
-            }
-            else
-            {
-                transform.localEulerAngles = new Vector3(0, -180, 0);
+                if (_axisX > 0)
+                {
+                    transform.localEulerAngles = Vector3.zero;
+                }
+                else 
+                {
+                    transform.localEulerAngles = new Vector3(0, -180, 0);
+                }
             }
         }
 
