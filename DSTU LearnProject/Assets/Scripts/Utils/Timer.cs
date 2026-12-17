@@ -59,7 +59,7 @@ namespace DSTULearn
             if (IsRunning)
             {
                 IsRunning = false;
-                TimeStart.Invoke();
+                TimeStop.Invoke();
             }
         }
 

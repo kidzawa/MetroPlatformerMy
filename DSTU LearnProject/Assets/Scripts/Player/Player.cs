@@ -76,8 +76,19 @@ namespace DSTULearn
             _timerCoyoteTime = new Timer(coyoteTimeSetting, "_timerCoyoteTimeSetting");
 
             //Events
-            _timerJump.TimeStop += () => { _timerFall.Start();   }; 
+            _timerJump.TimeStart += () =>
+            {
+                _animator.SetBool(AnimJump, _timerJump.IsRunning);
+            };
+            _timerJump.TimeStop += () => { 
+                _timerFall.Start();
+                _animator.SetBool(AnimJump, _timerJump.IsRunning);
+                _animator.SetBool(AnimFalling, _timerFall.IsRunning);
+            }; 
             _timerFall.TimeStart += () => _jumpFallForceActingNow = 0;
+            _timerFall.TimeStop += () => {
+                _animator.SetBool(AnimFalling, _timerFall.IsRunning);
+            };
 
             _timers = new List<Timer>(3) {_timerJump, _timerFall, _timerCoyoteTime};
         }
@@ -147,8 +158,6 @@ namespace DSTULearn
         private void Animate()
         {
             _animator.SetFloat(AnimVelocityX, Mathf.Abs(_axisX));
-            _animator.SetBool(AnimJump, _timerJump.IsRunning);
-            _animator.SetBool(AnimFalling, _timerFall.IsRunning);
         }
 
         private void Flip(float _axisX)
